@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Mon Défi 30 Jours • Exercice & Douceur</title>
+  <!-- Chargement de Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Police Inter pour une lisibilité optimale sur mobile -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            sage: {
+              50: '#f4f7f5',
+              100: '#e3ece6',
+              200: '#c7d9ce',
+              300: '#9fc0ad',
+              400: '#729f86',
+              500: '#528268',
+              600: '#3f6752',
+              700: '#335343',
+              800: '#2b4337',
+              900: '#24372e',
+            },
+            terracotta: {
+              50: '#fdf6f3',
+              100: '#fbeae3',
+              200: '#f7d5c7',
+              300: '#f0b69f',
+              400: '#e68c6b',
+              500: '#da6c46',
+              600: '#c5532f',
+              700: '#a44225',
+              800: '#873822',
+              900: '#6f3120',
+            },
+            sand: {
+              50: '#faf8f5',
+              100: '#f3efe8',
+              200: '#e6dfd3',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Styles complémentaires pour le tactile et les animations fluides */
+    body {
+      background-color: #faf8f5;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes checkPop {
+      0% { transform: scale(0.8); }
+      50% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+
+    .animate-check-pop {
+      animation: checkPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Masquer la barre de défilement horizontale sur les filtres tout en gardant le scroll tactile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28 antialiased selection:bg-sage-200 selection:text-sage-900">
+
+  <!-- Conteneur principal centré mobile-first -->
+  <div class="max-w-lg mx-auto px-4 pt-5">
+
+    <!-- EN-TÊTE & PROGRESSION GLOBALE -->
+    <header class="bg-white rounded-3xl p-5 shadow-sm border border-sand-200 mb-4">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-sage-700 bg-sage-100 px-2.5 py-1 rounded-full mb-1.5">
+            <span>🌿</span> Routine Équilibre
+          </span>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-800 leading-tight">
+            Défi 30 Jours
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            1 jour Exercice (ordre 4-5-6-1-2-3) • 1 jour Récupération Douce
+          </p>
+        </div>
+
+        <!-- Badge Série en cours (Streak) -->
+        <div class="flex flex-col items-center justify-center bg-terracotta-50 border border-terracotta-200 rounded-2xl px-3.5 py-2 shrink-0">
+          <div class="flex items-center gap-1 text-terracotta-600 font-extrabold text-lg leading-none">
+            <span>🔥</span>
+            <span id="streakCount">0</span>
+          </div>
+          <span class="text-[11px] font-medium text-terracotta-700 mt-1">jours d'affilée</span>
+        </div>
+      </div>
+
+      <!-- Compteur & Barre de progression -->
+      <div class="bg-sand-50 rounded-2xl p-3.5 border border-sand-200">
+        <div class="flex items-center justify-between text-sm font-bold text-slate-700 mb-2">
+          <span id="progressLabel">0 / 30 jours cochés</span>
+          <span id="progressPercent" class="text-sage-700">0%</span>
+        </div>
+        <div class="w-full h-3 bg-sand-200 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-sage-500 to-terracotta-500 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-500 mt-2.5">
+          <span id="exerciseStats">💪 0/15 Exercices</span>
+          <span id="softStats">🧘 0/15 Doux</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- NAVIGATION PRINCIPALE PAR ONGLETS -->
+    <nav aria-label="Navigation principale" class="sticky top-2 z-30 bg-white/95 backdrop-blur-md p-1.5 rounded-2xl border border-sand-200 shadow-sm mb-5 grid grid-cols-3 gap-1.5">
+      <button type="button" onclick="switchTab('calendar')" id="tab-calendar"
+        class="flex flex-col sm:flex-row items-center justify-center gap-1 py-2.5 px-2 rounded-xl text-xs font-extrabold transition bg-slate-800 text-white shadow-xs">
+        <span>📅</span>
+        <span>Calendrier 30j</span>
+      </button>
+      <button type="button" onclick="switchTab('exercices')" id="tab-exercices"
+        class="flex flex-col sm:flex-row items-center justify-center gap-1 py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-terracotta-50">
+        <span>💪</span>
+        <span>Exercices (Images)</span>
+      </button>
+      <button type="button" onclick="switchTab('doux')" id="tab-doux"
+        class="flex flex-col sm:flex-row items-center justify-center gap-1 py-2.5 px-2 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-sage-50">
+        <span>🧘</span>
+        <span>Jour Doux (Images)</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- VUE 1 : CALENDRIER 30 JOURS                               -->
+    <!-- ========================================================= -->
+    <div id="view-calendar">
+      <!-- Accordéon compact des 4 Paliers Hebdomadaires -->
+      <section class="mb-4">
+        <button type="button" onclick="togglePaliersBanner()"
+          class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-white border border-sand-200 shadow-xs hover:border-slate-300 active:scale-[0.99] transition text-left">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-sand-100 flex items-center justify-center text-base">📈</span>
+            <div>
+              <div class="text-xs font-extrabold text-slate-800">Rappel des 4 Paliers de Progression</div>
+              <div class="text-[11px] text-slate-500">Appuyez pour voir les consignes par semaine</div>
+            </div>
+          </div>
+          <span id="paliersChevron" class="text-slate-400 text-xs font-bold transition-transform">▼</span>
+        </button>
+
+        <div id="panelPaliers" class="hidden mt-2 bg-white rounded-3xl p-4 border border-sand-200 shadow-sm space-y-2.5 text-xs">
+          <div class="p-3 rounded-2xl bg-sand-50 border border-sand-200">
+            <div class="font-bold text-slate-800">Semaine 1 (J1 à J7) — Palier 1 : Base contrôlée</div>
+            <p class="text-slate-600 mt-1">50 répétitions par exercice (ou repère confortable sur les 6 exercices, bassin stable et dos neutre).</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-sand-50 border border-sand-200">
+            <div class="font-bold text-slate-800">Semaine 2 (J8 à J14) — Palier 2 : Progression douce</div>
+            <p class="text-slate-600 mt-1">+15 à +20 rép. totales ou +2 à +3 rép./exercice (uniquement si Palier 1 validé avec bonne posture et sans gêne lombaire).</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-sand-50 border border-sand-200">
+            <div class="font-bold text-slate-800">Semaine 3 (J15 à J21) — Palier 3 : Progression maîtrisée</div>
+            <p class="text-slate-600 mt-1">Légère hausse du volume ou pause de 1 à 2 s en haut des ponts / contrôle accru sur le pont à une jambe et les rotations.</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-sand-50 border border-sand-200">
+            <div class="font-bold text-slate-800">Semaine 4 (J22 à J30) — Palier 4 : Consolidation & qualité</div>
+            <p class="text-slate-600 mt-1">Maintien ou légère progression selon les sensations, priorité à la fluidité, la respiration et la fraîcheur.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- FILTRES & RACCOURCI PROCHAIN JOUR -->
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-1.5 bg-white p-1 rounded-2xl border border-sand-200 shadow-sm overflow-x-auto no-scrollbar">
+          <button type="button" onclick="setFilter('all')" id="filter-all"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold transition bg-slate-800 text-white">
+            Tous (30)
+          </button>
+          <button type="button" onclick="setFilter('todo')" id="filter-todo"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-sand-50">
+            À faire
+          </button>
+          <button type="button" onclick="setFilter('done')" id="filter-done"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-sand-50">
+            Faits
+          </button>
+        </div>
+
+        <button type="button" onclick="scrollToNextUnchecked()"
+          class="px-3 py-2.5 rounded-2xl bg-sage-600 text-white text-xs font-bold shadow-sm hover:bg-sage-700 active:scale-95 transition shrink-0">
+          Prochain ↓
+        </button>
+      </div>
+
+      <!-- LISTE DES 30 JOURS GROUPÉE PAR SEMAINE -->
+      <main id="daysContainer" class="space-y-6">
+        <!-- Généré dynamiquement en JavaScript -->
+      </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- VUE 2 : FICHES ILLUSTRÉES JOUR EXERCICE (6 MOUVEMENTS)    -->
+    <!-- ========================================================= -->
+    <section id="view-exercices" class="hidden space-y-4">
+      <div class="bg-terracotta-50 border border-terracotta-200 rounded-3xl p-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-terracotta-700">Jours Impairs (J1, J3, J5...)</span>
+            <h2 class="text-lg font-extrabold text-terracotta-900 mt-0.5">Circuit Jour Exercice (6 mouvements)</h2>
+          </div>
+          <button type="button" onclick="switchTab('calendar')"
+            class="px-3 py-2 rounded-xl bg-white text-terracotta-800 border border-terracotta-200 text-xs font-bold shadow-xs active:scale-95 transition shrink-0">
+            ← Calendrier
+          </button>
+        </div>
+        <p class="text-xs text-terracotta-800/90 mt-1.5 leading-relaxed">
+          Séquence actuelle : 1. Bras haut + talons • 2. Bras pliés + talons alternés • 3. Balancement & rotation • 4. Pont • 5. Pont 1 jambe (Côté 1) • 6. Pont 1 jambe (Côté 2). Appuyez sur une image pour l'agrandir.
+        </p>
+      </div>
+
+      <div id="exercicesGallery" class="space-y-4">
+        <!-- Généré dynamiquement en JavaScript -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VUE 3 : FICHES ILLUSTRÉES JOUR DOUX (6 MOUVEMENTS)        -->
+    <!-- ========================================================= -->
+    <section id="view-doux" class="hidden space-y-4">
+      <div class="bg-sage-50 border border-sage-200 rounded-3xl p-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sage-700">Jours Pairs (J2, J4, J6...)</span>
+            <h2 class="text-lg font-extrabold text-sage-900 mt-0.5">Routine Jour Doux (5 à 10 min)</h2>
+          </div>
+          <button type="button" onclick="switchTab('calendar')"
+            class="px-3 py-2 rounded-xl bg-white text-sage-800 border border-sage-200 text-xs font-bold shadow-xs active:scale-95 transition shrink-0">
+            ← Calendrier
+          </button>
+        </div>
+        <p class="text-xs text-sage-800/90 mt-1.5 leading-relaxed">
+          Zéro intensité, zéro fatigue : détendez le dos, les hanches et le système nerveux tout en gardant votre rythme quotidien.
+        </p>
+      </div>
+
+      <div id="douxGallery" class="space-y-4">
+        <!-- Généré dynamiquement en JavaScript -->
+      </div>
+    </section>
+
+    <!-- PIED DE PAGE & RÉINITIALISATION -->
+    <footer class="mt-10 pt-6 border-t border-sand-200 text-center">
+      <p class="text-xs text-slate-400 mb-3">
+        Vos cases cochées et notes sont enregistrées automatiquement sur ce téléphone.
+      </p>
+      <button type="button" onclick="openResetModal()"
+        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-semibold text-slate-500 bg-white border border-sand-200 hover:text-red-600 hover:border-red-200 active:scale-95 transition">
+        <span>↺</span> Réinitialiser le mois
+      </button>
+    </footer>
+
+  </div>
+
+  <!-- BARRE DE NAVIGATION FIXE EN BAS SUR MOBILE POUR ACCÈS ULTRA-RAPIDE -->
+  <div class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-sand-200 px-3 py-2 sm:hidden">
+    <div class="max-w-lg mx-auto grid grid-cols-3 gap-1.5">
+      <button type="button" onclick="switchTab('calendar')" id="bottom-tab-calendar"
+        class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-extrabold text-slate-900 bg-sand-100">
+        <span class="text-base leading-none mb-0.5">📅</span>
+        <span>Calendrier</span>
+      </button>
+      <button type="button" onclick="switchTab('exercices')" id="bottom-tab-exercices"
+        class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold text-slate-500">
+        <span class="text-base leading-none mb-0.5">💪</span>
+        <span>Exercices</span>
+      </button>
+      <button type="button" onclick="switchTab('doux')" id="bottom-tab-doux"
+        class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold text-slate-500">
+        <span class="text-base leading-none mb-0.5">🧘</span>
+        <span>Jour Doux</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST DE FÉLICITATIONS / RETOUR VISUEL -->
+  <div id="toast" class="fixed bottom-20 sm:bottom-5 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 w-[90%] max-w-sm">
+    <div id="toastInner" class="bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-lg flex items-center gap-3 text-sm font-semibold">
+      <span id="toastIcon" class="text-lg">✨</span>
+      <span id="toastText">Bravo, journée validée !</span>
+    </div>
+  </div>
+
+  <!-- MODALE ZOOM PLEIN ÉCRAN POUR LES ILLUSTRATIONS & REPÈRES -->
+  <div id="imageModal" onclick="if(event.target === this) closeImageModal()"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-xs p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-4 sm:p-5 shadow-2xl border border-sand-200 my-auto">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <span id="modalCategoryBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-1">
+            Exercice
+          </span>
+          <h3 id="modalExerciseTitle" class="text-lg font-extrabold text-slate-800 leading-snug">
+            Titre de l'exercice
+          </h3>
+        </div>
+        <button type="button" onclick="closeImageModal()" aria-label="Fermer l'agrandissement"
+          class="w-10 h-10 rounded-2xl bg-sand-100 hover:bg-sand-200 text-slate-700 font-bold flex items-center justify-center shrink-0 active:scale-90 transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Illustration SVG agrandie -->
+      <div id="modalSvgContainer" class="rounded-2xl overflow-hidden border border-sand-200 bg-sand-50 mb-3.5">
+        <!-- SVG injecté ici -->
+      </div>
+
+      <!-- Description & Points clés de posture -->
+      <p id="modalExerciseDesc" class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3">
+        Description détaillée.
+      </p>
+
+      <div class="bg-sand-50 rounded-2xl p-3.5 border border-sand-200">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">
+          ✓ Points clés de posture
+        </div>
+        <ul id="modalKeyPoints" class="space-y-1.5 text-xs sm:text-sm text-slate-700">
+          <!-- Points clés injectés ici -->
+        </ul>
+      </div>
+
+      <!-- Navigation Précédent / Suivant dans la modale -->
+      <div class="grid grid-cols-2 gap-2.5 mt-4">
+        <button type="button" onclick="navigateModal(-1)"
+          class="py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm text-slate-700 bg-sand-100 hover:bg-sand-200 active:scale-95 transition">
+          ← Précédent
+        </button>
+        <button type="button" onclick="navigateModal(1)"
+          class="py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm text-white bg-slate-800 hover:bg-slate-900 active:scale-95 transition">
+          Suivant →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE DE CONFIRMATION DE RÉINITIALISATION (Sans window.confirm) -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-sand-200">
+      <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-2xl mb-4">
+        ↺
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-800">Réinitialiser les 30 jours ?</h3>
+      <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+        Toutes vos cases cochées et vos notes personnelles seront effacées pour démarrer un nouveau cycle à zéro.
+      </p>
+      <div class="grid grid-cols-2 gap-3 mt-6">
+        <button type="button" onclick="closeResetModal()"
+          class="py-3 px-4 rounded-2xl font-bold text-sm text-slate-700 bg-sand-100 hover:bg-sand-200 active:scale-95 transition">
+          Annuler
+        </button>
+        <button type="button" onclick="confirmReset()"
+          class="py-3 px-4 rounded-2xl font-bold text-sm text-white bg-red-600 hover:bg-red-700 active:scale-95 transition">
+          Oui, effacer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Clé de stockage localStorage
+    const STORAGE_KEY = 'defi_gainage_douceur_30j_v1';
+
+    // =========================================================================
+    // BIBLIOTHÈQUE DES ILLUSTRATIONS SVG ANATOMIQUES & REPÈRES VISUELS
+    // =========================================================================
+    const SVG_ILLUSTRATIONS = {
+      // 1. LE PONT (GLUTE BRIDGE)
+      ex1: `
+        <svg viewBox="0 0 360 190" class="w-full h-auto block" role="img" aria-label="Schéma anatomique du pont fessier : alignement tronc-bassin-cuisses sans cambrer">
+          <rect width="360" height="190" fill="#fdf8f6"/>
+          <!-- Tapis de sol -->
+          <rect x="20" y="152" width="320" height="8" rx="4" fill="#e6dfd3"/>
+          <!-- Ligne d'alignement neutre (repère vert) -->
+          <line x1="92" y1="142" x2="242" y2="86" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="6 4"/>
+          <rect x="112" y="64" width="118" height="20" rx="10" fill="#dcfce7" stroke="#86efac"/>
+          <text x="171" y="77" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#166534">Alignement neutre</text>
+
+          <!-- Corps : Tête & Épaules au sol -->
+          <circle cx="66" cy="138" r="13" fill="#f0b69f" stroke="#a44225" stroke-width="2"/>
+          <path d="M78 144 Q92 146 105 142" stroke="#334155" stroke-width="11" stroke-linecap="round" fill="none"/>
+          <!-- Tronc & Bassin levés (bassin neutre) -->
+          <path d="M102 142 L176 112" stroke="#da6c46" stroke-width="18" stroke-linecap="round"/>
+          <!-- Cuisse -->
+          <path d="M176 112 L236 90" stroke="#334155" stroke-width="15" stroke-linecap="round"/>
+          <!-- Jambe verticale & Pied à plat -->
+          <path d="M236 90 L248 146" stroke="#334155" stroke-width="13" stroke-linecap="round"/>
+          <path d="M244 148 L266 148" stroke="#c5532f" stroke-width="8" stroke-linecap="round"/>
+          <!-- Bras posé au sol -->
+          <path d="M104 145 L164 148" stroke="#f0b69f" stroke-width="8" stroke-linecap="round"/>
+
+          <!-- Repère Abdos verrouillés -->
+          <path d="M140 108 L146 120" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="122" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#0369a1">Abdos engagés</text>
+
+          <!-- Repère Pousser dans le talon -->
+          <circle cx="246" cy="148" r="6" fill="none" stroke="#dc2626" stroke-width="2"/>
+          <path d="M246 130 L246 140" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="295" y="138" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#b91c1c">Appui talon</text>
+        </svg>
+      `,
+
+      // 2. PONT SUR UNE JAMBE (CÔTÉ 1)
+      ex2: `
+        <svg viewBox="0 0 360 190" class="w-full h-auto block" role="img" aria-label="Pont sur une jambe côté 1 : jambe d'appui pliée, jambe libre tendue, bassin horizontal">
+          <rect width="360" height="190" fill="#fdf8f6"/>
+          <rect x="20" y="154" width="320" height="8" rx="4" fill="#e6dfd3"/>
+
+          <!-- Badge Côté 1 -->
+          <rect x="18" y="16" width="84" height="22" rx="11" fill="#fbeae3" stroke="#f0b69f"/>
+          <text x="60" y="30" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="800" fill="#a44225">CÔTÉ 1 (G/D)</text>
+
+          <!-- Repère bassin horizontal -->
+          <rect x="114" y="16" width="136" height="22" rx="11" fill="#dcfce7" stroke="#86efac"/>
+          <text x="182" y="30" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#166534">Hanches à l'horizontale</text>
+
+          <!-- Tête & Épaules -->
+          <circle cx="62" cy="140" r="13" fill="#f0b69f" stroke="#a44225" stroke-width="2"/>
+          <path d="M74 146 L98 144" stroke="#334155" stroke-width="11" stroke-linecap="round"/>
+          <!-- Tronc levé -->
+          <path d="M98 144 L168 114" stroke="#da6c46" stroke-width="18" stroke-linecap="round"/>
+
+          <!-- Jambe d'appui (arrière-plan plus foncé) -->
+          <path d="M168 114 L224 92 L236 148" stroke="#475569" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M232 150 L252 150" stroke="#c5532f" stroke-width="7" stroke-linecap="round"/>
+
+          <!-- Jambe libre tendue en prolongement -->
+          <path d="M168 114 L286 64" stroke="#ea580c" stroke-width="13" stroke-linecap="round"/>
+          <path d="M286 64 L294 54" stroke="#a44225" stroke-width="7" stroke-linecap="round"/>
+
+          <!-- Option alternative jambe basse (pointillés) -->
+          <line x1="176" y1="118" x2="296" y2="136" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/>
+          <text x="294" y="128" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#64748b">Option ras du sol</text>
+
+          <!-- Bras au sol -->
+          <path d="M98 147 L158 150" stroke="#f0b69f" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+      `,
+
+      // 3. PONT SUR L'AUTRE JAMBE (CÔTÉ 2)
+      ex3: `
+        <svg viewBox="0 0 360 190" class="w-full h-auto block" role="img" aria-label="Pont sur l'autre jambe côté 2 : symétrie et équilibre gauche-droite">
+          <rect width="360" height="190" fill="#fdf8f6"/>
+          <rect x="20" y="154" width="320" height="8" rx="4" fill="#e6dfd3"/>
+
+          <!-- Badge Côté 2 (miroir visuel pour marquer l'alternance) -->
+          <rect x="252" y="16" width="90" height="22" rx="11" fill="#fbeae3" stroke="#f0b69f"/>
+          <text x="297" y="30" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="800" fill="#a44225">CÔTÉ 2 (OPPOSÉ)</text>
+
+          <!-- Repère équilibre -->
+          <rect x="102" y="16" width="138" height="22" rx="11" fill="#e0f2fe" stroke="#7dd3fc"/>
+          <text x="171" y="30" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#0369a1">Même contrôle G / D</text>
+
+          <!-- Corps orienté à droite pour bien visualiser le changement de jambe -->
+          <circle cx="298" cy="140" r="13" fill="#f0b69f" stroke="#a44225" stroke-width="2"/>
+          <path d="M286 146 L262 144" stroke="#334155" stroke-width="11" stroke-linecap="round"/>
+          <path d="M262 144 L192 114" stroke="#da6c46" stroke-width="18" stroke-linecap="round"/>
+
+          <!-- Jambe d'appui opposée -->
+          <path d="M192 114 L136 92 L124 148" stroke="#475569" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M128 150 L108 150" stroke="#c5532f" stroke-width="7" stroke-linecap="round"/>
+
+          <!-- Autre jambe levée -->
+          <path d="M192 114 L74 64" stroke="#ea580c" stroke-width="13" stroke-linecap="round"/>
+          <path d="M74 64 L66 54" stroke="#a44225" stroke-width="7" stroke-linecap="round"/>
+
+          <!-- Bras au sol -->
+          <path d="M262 147 L202 150" stroke="#f0b69f" stroke-width="8" stroke-linecap="round"/>
+          <text x="180" y="177" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#a44225">Ne laissez pas la hanche libre s'affaisser</text>
+        </svg>
+      `,
+
+      // 4. ÉTIREMENT BRAS VERS LE HAUT EN SOULEVANT LES TALONS
+      ex4: `
+        <svg viewBox="0 0 360 190" class="w-full h-auto block" role="img" aria-label="Debout, bras tendus vers le haut et talons décollés sur demi-pointes">
+          <rect width="360" height="190" fill="#fdf8f6"/>
+          <rect x="40" y="164" width="280" height="8" rx="4" fill="#e6dfd3"/>
+
+          <!-- Axe vertical d'autograndissement -->
+          <line x1="180" y1="14" x2="180" y2="164" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4"/>
+
+          <!-- Flèches vers le haut (bras) -->
+          <path d="M148 44 L148 20 M143 26 L148 19 L153 26" stroke="#da6c46" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M212 44 L212 20 M207 26 L212 19 L217 26" stroke="#da6c46" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+          <!-- Bras tendus vers le haut -->
+          <path d="M168 64 L164 24" stroke="#f0b69f" stroke-width="8" stroke-linecap="round"/>
+          <path d="M192 64 L196 24" stroke="#f0b69f" stroke-width="8" stroke-linecap="round"/>
+
+          <!-- Tête -->
+          <circle cx="180" cy="48" r="11" fill="#f0b69f" stroke="#a44225" stroke-width="2"/>
+
+          <!-- Buste droit (côtes rentrées) -->
+          <rect x="167" y="61" width="26" height="44" rx="10" fill="#da6c46"/>
+
+          <!-- Jambes -->
+          <path d="M173 105 L173 152" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+          <path d="M187 105 L187 152" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+
+          <!-- Pieds sur demi-pointes (talons soulevés) -->
+          <path d="M173 152 L166 162 L156 162" stroke="#c5532f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M187 152 L194 162 L204 162" stroke="#c5532f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+          <!-- Annotations -->
+          <rect x="224" y="54" width="114" height="32" rx="10" fill="#dcfce7" stroke="#86efac"/>
+          <text x="281" y="68" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#166534">Buste grand</text>
+          <text x="281" y="80" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#166534">Côtes rentrées</text>
+
+          <rect x="224" y="128" width="114" height="30" rx="10" fill="#fbeae3" stroke="#f0b69f"/>
+          <text x="281" y="146" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#a44225">Talons décollés ↑</text>
+        </svg>
+      `,
+
+      // 5. BRAS PLIÉS (COUDES RÉUNIS) + TALONS ALTERNÉS
+      ex5: `
+        <svg viewBox="0 0 360 190" class="w-full h-auto block" role="img" aria-label="Debout, avant-bras et coudes rapprochés devant soi en soulevant alternativement les talons">
+          <rect width="360" height="190" fill="#fdf8f6"/>
+          <rect x="40" y="164" width="280" height="8" rx="4" fill="#e6dfd3"/>
+
+          <!-- Tête -->
+          <circle cx="180" cy="42" r="11" fill="#f0b69f" stroke="#a44225" stroke-width="2"/>
+          <!-- Buste -->
+          <rect x="165" y="56" width="30" height="48" rx="11" fill="#da6c46"/>
+
+          <!-- Bras pliés à 90° avec coudes et avant-bras rapprochés devant -->
+          <path d="M165 64 L152 84 L173 84 L173 58" stroke="#f0b69f" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M195 64 L208 84 L187 84 L187 58" stroke="#f0b69f" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+          <!-- Flèches de rapprochement des coudes -->
+          <path d="M134 84 L147 84 M142 80 L147 84 L142 88" stroke="#0284c7" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <path d="M226 84 L213 84 M218 80 L213 84 L218 88" stroke="#0284c7" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <text x="82" y="87" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#0369a1">Coudes réunis</text>
+
+          <!-- Jambe gauche : talon levé -->
+          <path d="M172 104 L170 150" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+          <path d="M170 150 L163 162 L152 162" stroke="#ea580c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <text x="115" y="156" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#c5532f">1. Talon levé ↑</text>
+
+          <!-- Jambe droite : pied à plat (alternance) -->
+          <path d="M188 104 L188 158" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+          <path d="M188 160 L204 160" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+          <text x="256" y="156" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#475569">2. Puis alterner ⇅</text>
+        </svg>
+      `,
+
+      // 6. BALANCEMENT DES BRAS AVEC ROTATION DU CORPS
+      ex6: `
+        <svg viewBox="0 0 360 190" class="w-full h-auto block" role="img" aria-label="Debout, balancement fluide des bras avec rotation douce du buste et des hanches">
+          <rect width="360" height="190" fill="#fdf8f6"/>
+          <rect x="40" y="164" width="280" height="8" rx="4" fill="#e6dfd3"/>
+
+          <!-- Arc de rotation autour de la taille -->
+          <path d="M126 96 C126 112, 234 112, 234 96" stroke="#da6c46" stroke-width="2.5" stroke-dasharray="5 3" fill="none"/>
+          <path d="M131 92 L125 97 L133 101" stroke="#da6c46" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <path d="M229 92 L235 97 L227 101" stroke="#da6c46" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+          <!-- Tête -->
+          <circle cx="180" cy="40" r="11" fill="#f0b69f" stroke="#a44225" stroke-width="2"/>
+          <!-- Buste en rotation -->
+          <rect x="166" y="54" width="28" height="48" rx="11" fill="#da6c46"/>
+
+          <!-- Bras relâchés en balancement gauche-droite -->
+          <path d="M166 64 Q138 78 130 98" stroke="#f0b69f" stroke-width="8" stroke-linecap="round" fill="none"/>
+          <path d="M194 64 Q222 76 232 94" stroke="#f0b69f" stroke-width="8" stroke-linecap="round" fill="none"/>
+
+          <!-- Jambes souples largeur épaules -->
+          <path d="M172 102 L166 158" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+          <path d="M188 102 L194 158" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+          <path d="M166 160 L154 160" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+          <path d="M194 160 L206 160" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+
+          <!-- Annotations -->
+          <rect x="236" y="34" width="108" height="32" rx="10" fill="#dcfce7" stroke="#86efac"/>
+          <text x="290" y="48" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#166534">Bras relâchés</text>
+          <text x="290" y="60" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#166534">Rotation fluide</text>
+
+          <text x="74" y="132" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#a44225">Bassin libre</text>
+          <text x="74" y="143" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#64748b">sans à-coup</text>
+        </svg>
+      `,
+
+      ex7: `
+        <svg viewBox="0 0 320 112" class="w-full h-auto block" role="img" aria-label="Relevé du buste jambes fléchies au sol">
+          <rect width="320" height="112" fill="#fdf8f6"/>
+
+          <!-- Tapis de sol -->
+          <line x1="16" y1="96" x2="304" y2="96" stroke="#e6dfd3" stroke-width="8" stroke-linecap="round"/>
+
+          <!-- Buste -->
+          <line x1="138" y1="88" x2="188" y2="88" stroke="#334155" stroke-width="15" stroke-linecap="round"/>
+
+          <!-- Tronc -->
+          <path d="M 138 88 Q 112 86 96 66" fill="none" stroke="#da6c46" stroke-width="18" stroke-linecap="round"/>
+
+          <!-- Tête -->
+          <circle cx="88" cy="56" r="8.5" fill="#f0b69f" stroke="#a44225" stroke-width="2"/>
+
+          <!-- Bras -->
+          <path d="M 110 74 L 98 54 L 90 52" fill="none" stroke="#f0b69f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Jambes fléchies -->
+          <polyline points="188,88 214,56 238,94" fill="none" stroke="#334155" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Repère du mouvement -->
+          <path d="M 74 74 Q 72 62 78 52" fill="none" stroke="#da6c46" stroke-width="2" stroke-dasharray="3,3" stroke-linecap="round"/>
+        </svg>
+      `,
+
+      // =====================================================================
+      // ILLUSTRATIONS JOUR DOUX (6 MOUVEMENTS DE RÉCUPÉRATION ACTIVE)
+      // =====================================================================
+
+      // D1. CHAT-VACHE
+      doux1: `
+        <svg viewBox="0 0 360 190" class="w-full h-auto block" role="img" aria-label="Position à quatre pattes : mobilité douce de la colonne en chat-vache">
+          <rect width="360" height="190" fill="#f4f7f5"/>
+          <rect x="20" y="156" width="320" height="8" rx="4" fill="#c7d9ce"/>
+
+          <!-- Badge respiration -->
+          <rect x="115" y="14" width="130" height="22" rx="11" fill="#e3ece6" stroke="#9fc0ad"/>
+          <text x="180" y="28" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#335343">Inspirer / Expirer lentement</text>
+
+          <!-- Posture à 4 pattes : dos rond (Chat) + courbe pointillée creux doux (Vache) -->
+          <!-- Tête relâchée -->
+          <circle cx="246" cy="96" r="12" fill="#c7d9ce" stroke="#3f6752" stroke-width="2"/>
+          <!-- Bras d'appui -->
+          <path d="M232 94 L232 152" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+          <!-- Colonne dos rond (Chat) -->
+          <path d="M232 92 Q180 54 128 94" stroke="#528268" stroke-width="16" stroke-linecap="round" fill="none"/>
+          <!-- Colonne creux doux (Vache en pointillés) -->
+          <path d="M228 98 Q180 120 132 98" stroke="#729f86" stroke-width="3" stroke-dasharray="5 4" fill="none"/>
+          <!-- Cuisses & Tibias au sol -->
+          <path d="M128 94 L128 150 L82 150" stroke="#334155" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+          <!-- Flèches mobilité colonne -->
+          <path d="M180 62 L180 46 M175 51 L180 45 L185 51" stroke="#3f6752" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <path d="M180 112 L180 126 M175 121 L180 127 L185 121" stroke="#729f86" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <text x="180" y="142" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#335343">Amplitude douce, sans forcer</text>
+        </svg>
+      `,
+
+      // D2. POSTURE DE L'ENFANT
+      doux2: `
+        <svg viewBox="0 0 360 190" class="w-full h-auto block" role="img" aria-label="Posture de l'enfant : fessiers sur les talons, buste relâché et bras allongés devant">
+          <rect width="360" height="190" fill="#f4f7f5"/>
+          <rect x="20" y="154" width="320" height="8" rx="4" fill="#c7d9ce"/>
+
+          <!-- Jambes repliées sous le buste -->
+          <path d="M96 148 L158 148" stroke="#334155" stroke-width="12" stroke-linecap="round"/>
+          <!-- Fessiers posés vers les talons + dos arrondi détendu -->
+          <path d="M104 136 Q135 94 210 138" stroke="#528268" stroke-width="20" stroke-linecap="round" fill="none"/>
+          <!-- Front proche du tapis -->
+          <circle cx="222" cy="140" r="11" fill="#c7d9ce" stroke="#3f6752" stroke-width="2"/>
+          <!-- Bras étirés vers l'avant -->
+          <path d="M210 142 L286 148" stroke="#729f86" stroke-width="9" stroke-linecap="round"/>
+
+          <!-- Repères de détente -->
+          <rect x="86" y="24" width="188" height="24" rx="12" fill="#e3ece6" stroke="#9fc0ad"/>
+          <text x="180" y="40" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#335343">Détente complète du dos & des épaules</text>
+
+          <path d="M156 86 L156 104 M151 99 L156 105 L161 99" stroke="#3f6752" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <text x="156" y="78" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#3f6752">Respirer dans le bas du dos</text>
+        </svg>
+      `,
+
+      // D3. ÉTIREMENT DU PSOAS / FENTE BASSE DOUCE
+      doux3: `
+        <svg viewBox="0 0 360 190" class="w-full h-auto block" role="img" aria-label="Fente basse douce : un genou au sol, buste droit pour étirer l'avant de la hanche">
+          <rect width="360" height="190" fill="#f4f7f5"/>
+          <rect x="20" y="156" width="320" height="8" rx="4" fill="#c7d9ce"/>
+
+          <!-- Tête & Buste droit -->
+          <circle cx="176" cy="44" r="11" fill="#c7d9ce" stroke="#3f6752" stroke-width="2"/>
+          <rect x="164" y="58" width="24" height="46" rx="10" fill="#528268"/>
+
+          <!-- Jambe avant fléchie à 90° -->
+          <path d="M182 102 L234 102 L234 150" stroke="#334155" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M234 152 L252 152" stroke="#3f6752" stroke-width="7" stroke-linecap="round"/>
+
+          <!-- Mains posées sur le genou avant -->
+          <path d="M178 68 L226 96" stroke="#729f86" stroke-width="8" stroke-linecap="round"/>
+
+          <!-- Jambe arrière genou au sol -->
+          <path d="M170 102 L126 150 L82 150" stroke="#475569" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+          <!-- Cible étirement avant de la hanche (psoas) -->
+          <circle cx="152" cy="116" r="12" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="3 2"/>
+          <text x="92" y="96" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#c5532f">Étirement doux</text>
+          <text x="92" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#64748b">avant de hanche</text>
+
+          <rect x="216" y="34" width="122" height="24" rx="12" fill="#e3ece6" stroke="#9fc0ad"/>
+          <text x="277" y="50" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#335343">45 s par côté • Sans creuser</text>
+        </svg>
+      `,
+
+      // D4. TORSION DOUCE AU SOL
+      doux4: `
+        <svg viewBox="0 0 360 190" class="w-full h-auto block" role="img" aria-label="Allongé sur le dos, bras ouverts en croix et genoux basculés doucement sur un côté">
+          <rect width="360" height="190" fill="#f4f7f5"/>
+          <rect x="20" y="152" width="320" height="8" rx="4" fill="#c7d9ce"/>
+
+          <!-- Tête & Épaules posées au sol -->
+          <circle cx="72" cy="136" r="12" fill="#c7d9ce" stroke="#3f6752" stroke-width="2"/>
+          <!-- Bras ouvert vers l'arrière/côté -->
+          <path d="M106 136 L76 112" stroke="#729f86" stroke-width="8" stroke-linecap="round"/>
+          <!-- Buste au sol -->
+          <path d="M86 142 L166 142" stroke="#528268" stroke-width="16" stroke-linecap="round"/>
+
+          <!-- Genoux fléchis basculés doucement vers le sol -->
+          <path d="M166 142 L222 114 L254 144" stroke="#334155" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+          <!-- Flèche courbe de bascule douce des genoux -->
+          <path d="M214 86 Q236 92 242 114" stroke="#3f6752" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <path d="M236 110 L242 116 L246 108" stroke="#3f6752" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+          <rect x="92" y="22" width="184" height="24" rx="12" fill="#e3ece6" stroke="#9fc0ad"/>
+          <text x="184" y="38" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#335343">Épaules lourdes au sol • Genoux relâchés</text>
+          <text x="278" y="92" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#335343">1 min / côté</text>
+        </svg>
+      `,
+
+      // D5. MARCHE ACTIVE LÉGÈRE / MOBILITÉ DEBOUT
+      doux5: `
+        <svg viewBox="0 0 360 190" class="w-full h-auto block" role="img" aria-label="Marche active légère et fluide pour oxygéner et récupérer">
+          <rect width="360" height="190" fill="#f4f7f5"/>
+          <rect x="30" y="162" width="300" height="8" rx="4" fill="#c7d9ce"/>
+
+          <!-- Tête & Buste droit -->
+          <circle cx="182" cy="40" r="11" fill="#c7d9ce" stroke="#3f6752" stroke-width="2"/>
+          <rect x="169" y="54" width="24" height="46" rx="10" fill="#528268"/>
+
+          <!-- Bras en balancier naturel de marche -->
+          <path d="M174 62 L152 92" stroke="#729f86" stroke-width="8" stroke-linecap="round"/>
+          <path d="M190 62 L212 90" stroke="#729f86" stroke-width="8" stroke-linecap="round"/>
+
+          <!-- Pas fluide -->
+          <path d="M177 100 L154 156" stroke="#475569" stroke-width="10" stroke-linecap="round"/>
+          <path d="M185 100 L208 156" stroke="#334155" stroke-width="10" stroke-linecap="round"/>
+          <path d="M154 158 L142 158" stroke="#3f6752" stroke-width="6" stroke-linecap="round"/>
+          <path d="M208 158 L222 158" stroke="#3f6752" stroke-width="6" stroke-linecap="round"/>
+
+          <!-- Lignes de mouvement fluide -->
+          <path d="M96 74 L124 74" stroke="#9fc0ad" stroke-width="3" stroke-linecap="round"/>
+          <path d="M84 92 L118 92" stroke="#9fc0ad" stroke-width="3" stroke-linecap="round"/>
+
+          <rect x="218" y="34" width="122" height="32" rx="12" fill="#e3ece6" stroke="#9fc0ad"/>
+          <text x="279" y="48" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#335343">Allure confortable</text>
+          <text x="279" y="60" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#335343">10 à 15 min sans essouffler</text>
+        </svg>
+      `,
+
+      // D6. RESPIRATION VENTRALE & COHÉRENCE CARDIAQUE
+      doux6: `
+        <svg viewBox="0 0 360 190" class="w-full h-auto block" role="img" aria-label="Assis confortablement, mains sur le ventre pour une respiration lente et apaisante">
+          <rect width="360" height="190" fill="#f4f7f5"/>
+          <rect x="50" y="156" width="260" height="8" rx="4" fill="#c7d9ce"/>
+
+          <!-- Ondes de calme -->
+          <circle cx="180" cy="96" r="56" fill="none" stroke="#c7d9ce" stroke-width="2" stroke-dasharray="4 4"/>
+          <circle cx="180" cy="96" r="72" fill="none" stroke="#e3ece6" stroke-width="2"/>
+
+          <!-- Silhouette assise en tailleur -->
+          <circle cx="180" cy="48" r="12" fill="#c7d9ce" stroke="#3f6752" stroke-width="2"/>
+          <rect x="162" y="64" width="36" height="54" rx="14" fill="#528268"/>
+          <!-- Jambes croisées -->
+          <path d="M164 116 L132 146 L228 146 L196 116" stroke="#334155" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <!-- Mains posées sur le ventre -->
+          <path d="M162 74 L174 96" stroke="#c7d9ce" stroke-width="8" stroke-linecap="round"/>
+          <path d="M198 74 L186 96" stroke="#c7d9ce" stroke-width="8" stroke-linecap="round"/>
+
+          <!-- Repères Inspiration / Expiration -->
+          <rect x="24" y="44" width="96" height="32" rx="11" fill="#e3ece6" stroke="#9fc0ad"/>
+          <text x="72" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#335343">Inspirer 5 sec</text>
+          <text x="72" y="70" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#3f6752">par le nez</text>
+
+          <rect x="240" y="44" width="96" height="32" rx="11" fill="#e3ece6" stroke="#9fc0ad"/>
+          <text x="288" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#335343">Expirer 5 sec</text>
+          <text x="288" y="70" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#3f6752">lentement</text>
+        </svg>
+      `,
+      
+
+      
+    };
+
+    // =========================================================================
+    // FICHES DÉTAILLÉES DES 6 EXERCICES & 6 MOUVEMENTS DOUX
+    // Ordre exact demandé : 4, 5, 6 (debout) puis 1, 2, 3 (au sol)
+    // =========================================================================
+    const EXERCICES_LIST = [
+      {
+        id: 'ex4',
+        category: 'exercice',
+        number: 1,
+        title: '1. Étirement bras vers le haut + talons levés',
+        subtitle: 'Autograndissement, équilibre & mollets',
+        svg: SVG_ILLUSTRATIONS.ex4,
+        description: 'Debout, grandissez-vous en étirant les bras vers le plafond tout en décollant les talons pour monter sur demi-pointes avec contrôle.',
+        keyPoints: [
+          'Garder les côtes rentrées et les abdos engagés pour ne pas cambrer.',
+          'Monter et redescendre les talons avec maîtrise, sans retomber brusquement.',
+          'Fixer un point droit devant vous pour stabiliser l’équilibre.'
+        ]
+      },
+      {
+        id: 'ex5',
+        category: 'exercice',
+        number: 2,
+        title: '2. Bras pliés (coudes réunis) + talons alternés',
+        subtitle: 'Mobilité scapulaire & transfert d’appui',
+        svg: SVG_ILLUSTRATIONS.ex5,
+        description: 'Bras pliés devant le buste en rapprochant les coudes et les avant-bras, tout en soulevant alternativement le talon droit puis le talon gauche.',
+        keyPoints: [
+          'Garder les épaules basses et détendues loin des oreilles.',
+          'Alterner les talons de façon fluide avec un léger transfert de poids gauche/droite.',
+          'Maintenir le buste droit et la respiration régulière tout au long de la série.'
+        ]
+      },
+      {
+        id: 'ex6',
+        category: 'exercice',
+        number: 3,
+        title: '3. Balancement des bras avec rotation du corps',
+        subtitle: 'Mobilité thoracique & détente dynamique',
+        svg: SVG_ILLUSTRATIONS.ex6,
+        description: 'Debout, pieds écartés largeur d’épaules, pivotez souplement le buste et les hanches d’un côté à l’autre en laissant les bras se balancer naturellement.',
+        keyPoints: [
+          'Laisser les bras complètement relâchés accompagner la rotation du tronc.',
+          'Accompagner le mouvement avec les hanches et les genoux souples pour protéger les lombaires.',
+          'Mouvement fluide et rythmé, jamais brusque en fin d’amplitude.'
+        ]
+      },
+      {
+        id: 'ex7',
+        category: 'exercice',
+        number: 1,
+        title: '4. La position du cobra ',
+        subtitle: 'Autograndissement, équilibre & mollets',
+        svg: SVG_ILLUSTRATIONS.ex7,
+        description: 'Allongé sur le dos, genoux pliés et pieds posés à plat au sol à la largeur du bassin. Placez les mains derrière la tête (coudes ouverts), engagez les abdominaux et décollez doucement la tête et les épaules en enroulant le haut du buste, tout en gardant le bas du dos plaqué au sol. Redescendez avec controle.',
+        keyPoints: [
+          'Expirez en montant et inspirez en redescendant.',
+          "Ne tirez jamais sur la nuque avec les mains (gardez un espace d'un poing entre le menton et la poitrine).",
+        ]
+      },
+      {
+        id: 'ex1',
+        category: 'exercice',
+        number: 4,
+        title: '5. Le pont (Glute Bridge)',
+        subtitle: 'Activation fessiers & bassin neutre',
+        svg: SVG_ILLUSTRATIONS.ex1,
+        description: 'Allongé sur le dos, genoux fléchis et pieds à plat largeur du bassin. Montez les hanches jusqu’à aligner tronc, bassin et cuisses sans cambrer les lombaires.',
+        keyPoints: [
+          'Pousser fermement par les talons (pas sur les pointes).',
+          'Abdos verrouillés : rentrer légèrement le nombril avant de monter.',
+          'S’arrêter dès que le corps forme une ligne droite (ne pas cambrer le bas du dos).'
+        ]
+      },
+      {
+        id: 'ex2',
+        category: 'exercice',
+        number: 5,
+        title: '6. Pont sur une jambe (Côté 1)',
+        subtitle: 'Stabilité latérale du bassin',
+        svg: SVG_ILLUSTRATIONS.ex2,
+        description: 'Jambe d’appui pliée avec le pied bien ancré au sol, l’autre jambe tendue (en hauteur dans l’axe de la cuisse ou flottante au ras du sol). Maintenez les deux hanches au même niveau.',
+        keyPoints: [
+          'Garder les hanches à l’horizontale comme un niveau à bulle.',
+          'Contracter le fessier de la jambe d’appui et garder le ventre gainé.',
+          'Variante avancée : maintenir la jambe libre basse à 5–10 cm du sol sans la poser.'
+        ]
+      },
+      {
+        id: 'ex3',
+        category: 'exercice',
+        number: 6,
+        title: '7. Pont sur l’autre jambe (Côté 2)',
+        subtitle: 'Équilibre & symétrie gauche / droite',
+        svg: SVG_ILLUSTRATIONS.ex3,
+        description: 'Même placement et même exigence sur la seconde jambe pour rééquilibrer la force et la stabilité du bassin des deux côtés.',
+        keyPoints: [
+          'Conserver exactement la même amplitude et le même contrôle que sur le côté 1.',
+          'Empêcher le genou de la jambe d’appui de rentrer vers l’intérieur.',
+          'Expirer calmement à la montée, inspirer en contrôlant la descente.'
+        ]
+      }
+    ];
+
+    const DOUX_LIST = [
+      {
+        id: 'doux1',
+        category: 'doux',
+        number: 1,
+        title: '1. Chat-Vache (Mobilité de la colonne)',
+        subtitle: '1 à 2 min • Déverrouillage doux du dos',
+        svg: SVG_ILLUSTRATIONS.doux1,
+        description: 'À quatre pattes, mains sous les épaules et genoux sous les hanches. Alternez lentement dos rond en expirant et dos légèrement creusé en inspirant.',
+        keyPoints: [
+          'Synchroniser chaque mouvement avec une respiration lente et profonde.',
+          'Rechercher la fluidité vertèbre par vertèbre sans jamais forcer.',
+          'Relâcher complètement la nuque lorsque vous arrondissez le dos.'
+        ]
+      },
+      {
+        id: 'doux2',
+        category: 'doux',
+        number: 2,
+        title: '2. Posture de l’enfant',
+        subtitle: '1 à 2 min • Détente lombaires & épaules',
+        svg: SVG_ILLUSTRATIONS.doux2,
+        description: 'Asseyez les fessiers vers les talons, allongez les bras loin devant au sol et posez le front sur le tapis en respirant profondément.',
+        keyPoints: [
+          'Laisser le ventre se relâcher entre les cuisses.',
+          'Sentir les côtes et le bas du dos s’ouvrir à chaque inspiration.',
+          'Écarter légèrement les genoux si cela rend la posture plus confortable.'
+        ]
+      },
+      {
+        id: 'doux3',
+        category: 'doux',
+        number: 3,
+        title: '3. Étirement du psoas / Fente basse douce',
+        subtitle: '45 sec par côté • Ouverture des hanches',
+        svg: SVG_ILLUSTRATIONS.doux3,
+        description: 'Un pied devant à plat et le genou arrière posé au sol (sur un coussin ou tapis). Avancez légèrement le bassin en gardant le buste droit.',
+        keyPoints: [
+          'Ne pas cambrer le bas du dos : rentrer légèrement le ventre.',
+          'Rester dans une sensation d’étirement léger et agréable (zéro douleur).',
+          'Maintenir 45 secondes calmement puis changer de côté.'
+        ]
+      },
+      {
+        id: 'doux4',
+        category: 'doux',
+        number: 4,
+        title: '4. Torsion douce au sol',
+        subtitle: '1 min par côté • Relâchement du tronc',
+        svg: SVG_ILLUSTRATIONS.doux4,
+        description: 'Allongé sur le dos, bras ouverts sur les côtés, laissez descendre vos genoux pliés doucement vers la droite puis vers la gauche.',
+        keyPoints: [
+          'Garder les deux épaules posées au sol sans chercher à toucher le sol avec les genoux.',
+          'Expirer longuement pour laisser les tensions du bas du dos fondre.',
+          'Remonter les genoux un par un en douceur pour changer de côté.'
+        ]
+      },
+      {
+        id: 'doux5',
+        category: 'doux',
+        number: 5,
+        title: '5. Marche active légère ou mobilité debout',
+        subtitle: '10 à 15 min • Oxygénation & récupération',
+        svg: SVG_ILLUSTRATIONS.doux5,
+        description: 'Une marche tranquille en extérieur ou chez vous, ou quelques minutes de mobilité articulaire souple sans aucun essoufflement.',
+        keyPoints: [
+          'Allure de promenade agréable : vous devez pouvoir parler sans effort.',
+          'Stimule la circulation sanguine pour aider les muscles à récupérer.',
+          'Épaules détendues, pas souple et regard porté loin devant.'
+        ]
+      },
+      {
+        id: 'doux6',
+        category: 'doux',
+        number: 6,
+        title: '6. Respiration ventrale & cohérence cardiaque',
+        subtitle: '2 à 3 min • Apaisement du système nerveux',
+        svg: SVG_ILLUSTRATIONS.doux6,
+        description: 'Assis confortablement, posez les mains sur le ventre : inspirez 5 secondes par le nez en gonflant le ventre, puis expirez 5 secondes doucement.',
+        keyPoints: [
+          'Garder les épaules immobiles et détendues pendant la respiration.',
+          'Allonger l’expiration pour activer la récupération nerveuse.',
+          'Idéal pour clôturer votre rituel du jour en 3 minutes.'
+        ]
+      }
+    ];
+
+    // Définition des 4 semaines et de leurs paliers exacts
+    const WEEKS_INFO = [
+      {
+        week: 1,
+        title: 'Semaine 1 • J1 à J7',
+        palier: 'Palier 1 — Base contrôlée',
+        shortPalier: 'Palier 1 : Base contrôlée',
+        detail: '50 répétitions par exercice (ou repère confortable sur les 6 exercices, bassin stable et dos neutre).'
+      },
+      {
+        week: 2,
+        title: 'Semaine 2 • J8 à J14',
+        palier: 'Palier 2 — Progression douce',
+        shortPalier: 'Palier 2 : Progression douce',
+        detail: '+15 à +20 rép. totales ou +2 à +3 rép./exercice (uniquement si Palier 1 validé avec bonne posture et sans gêne lombaire).'
+      },
+      {
+        week: 3,
+        title: 'Semaine 3 • J15 à J21',
+        palier: 'Palier 3 — Progression maîtrisée',
+        shortPalier: 'Palier 3 : Progression maîtrisée',
+        detail: 'Légère hausse du volume ou pause de 1 à 2 s en haut des ponts / contrôle accru sur le pont à une jambe et les rotations.'
+      },
+      {
+        week: 4,
+        title: 'Semaine 4 • J22 à J30',
+        palier: 'Palier 4 — Consolidation & qualité',
+        shortPalier: 'Palier 4 : Consolidation & qualité',
+        detail: 'Maintien ou légère progression selon les sensations, priorité à la fluidité, la respiration et la fraîcheur.'
+      }
+    ];
+
+    // Consignes spécifiques pour chaque jour (J1 à J30)
+    const DAYS_CONFIG = [
+      { day: 1,  week: 1, cue: 'Palier 1 : posez votre base propre debout puis au sol, bassin neutre sans cambrer.' },
+      { day: 2,  week: 1, cue: '5–10 min de mobilité douce (chat-vache, posture de l’enfant, respiration).' },
+      { day: 3,  week: 1, cue: 'Palier 1 : gardez le bassin bien à plat sur les ponts à une jambe (ex. 5 et 6).' },
+      { day: 4,  week: 1, cue: '5–10 min : étirement doux du psoas, torsion au sol et respiration calme.' },
+      { day: 5,  week: 1, cue: 'Palier 1 : transition fluide de la position debout vers le tapis entre l’ex. 3 et l’ex. 4.' },
+      { day: 6,  week: 1, cue: '5–10 min : marche légère ou mobilité debout + cohérence cardiaque.' },
+      { day: 7,  week: 1, cue: 'Palier 1 : validez la 1re semaine avec aisance (ou passez en doux si fatigue).' },
+
+      { day: 8,  week: 2, cue: 'Début Sem. 2 : 5–10 min de récupération active avant le Palier 2.' },
+      { day: 9,  week: 2, cue: 'Palier 2 : +15 à +20 rép. totales ou +2 à +3 rép./exercice si Palier 1 validé.' },
+      { day: 10, week: 2, cue: '5–10 min : détendez les hanches et les lombaires sans aucune intensité.' },
+      { day: 11, week: 2, cue: 'Palier 2 : surveillez la qualité sur les 10 dernières répétitions.' },
+      { day: 12, week: 2, cue: '5–10 min : mobilité douce de la colonne et respiration ventrale.' },
+      { day: 13, week: 2, cue: 'Palier 2 : fluidité sur les bras pliés et les rotations du buste.' },
+      { day: 14, week: 2, cue: 'Bilan Sem. 2 : récupération active de 5–10 min, cochez votre régularité.' },
+
+      { day: 15, week: 3, cue: 'Palier 3 : légère hausse ou pause de 1 à 2 s en haut des ponts.' },
+      { day: 16, week: 3, cue: '5–10 min : relâchez les fessiers et les mollets en douceur.' },
+      { day: 17, week: 3, cue: 'Palier 3 : contrôle accru sur le pont à une jambe gauche et droite.' },
+      { day: 18, week: 3, cue: '5–10 min : torsion douce au sol et marche légère.' },
+      { day: 19, week: 3, cue: 'Palier 3 : grandissez-vous sur l’élévation des talons, côtes rentrées.' },
+      { day: 20, week: 3, cue: '5–10 min : respiration lente et étirement du psoas 45 s par côté.' },
+      { day: 21, week: 3, cue: 'Palier 3 : validez cette 3e semaine sans tension lombaire.' },
+
+      { day: 22, week: 4, cue: 'Début Sem. 4 : 5–10 min de récupération active pour aborder le dernier palier.' },
+      { day: 23, week: 4, cue: 'Palier 4 : consolidation — priorité à la fluidité et à la respiration.' },
+      { day: 24, week: 4, cue: '5–10 min : mobilité douce et détente complète du tronc.' },
+      { day: 25, week: 4, cue: 'Palier 4 : maintien ou légère hausse selon votre fraîcheur du jour.' },
+      { day: 26, week: 4, cue: '5–10 min : posture de l’enfant et cohérence cardiaque (2–3 min).' },
+      { day: 27, week: 4, cue: 'Palier 4 : savourez la maîtrise acquise sur les 6 mouvements.' },
+      { day: 28, week: 4, cue: '5–10 min : récupération active légère, zéro fatigue.' },
+      { day: 29, week: 4, cue: 'Palier 4 : dernière séance Exercice du mois, propre et contrôlée !' },
+      { day: 30, week: 4, cue: 'Jour 30 : 5–10 min de douceur + bilan de votre magnifique régularité !' }
+    ];
+
+    // État de l'application
+    let appState = {
+      completed: {}, // ex: { "1": true, "2": true }
+      notes: {},     // ex: { "1": "Bassin super stable" }
+      filter: 'all', // 'all' | 'todo' | 'done'
+      activeTab: 'calendar' // 'calendar' | 'exercices' | 'doux'
+    };
+
+    let openNoteDay = null;
+    let toastTimeout = null;
+    let currentModalGallery = [];
+    let currentModalIndex = 0;
+
+    // Charger les données depuis localStorage
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState.completed = parsed.completed || {};
+          appState.notes = parsed.notes || {};
+        }
+      } catch (e) {
+        console.error('Erreur de lecture localStorage:', e);
+      }
+    }
+
+    // Sauvegarder dans localStorage
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          completed: appState.completed,
+          notes: appState.notes
+        }));
+      } catch (e) {
+        console.error('Erreur de sauvegarde localStorage:', e);
+      }
+    }
+
+    // Calculer la série en cours (streak)
+    // Compte la plus longue suite consécutive se terminant sur le dernier jour coché le plus avancé
+    function calculateStreak() {
+      let maxDayChecked = 0;
+      for (let d = 30; d >= 1; d--) {
+        if (appState.completed[d]) {
+          maxDayChecked = d;
+          break;
+        }
+      }
+      if (maxDayChecked === 0) return 0;
+
+      let streak = 0;
+      for (let d = maxDayChecked; d >= 1; d--) {
+        if (appState.completed[d]) {
+          streak++;
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    // Mettre à jour les compteurs de l'en-tête
+    function updateHeaderStats() {
+      let totalDone = 0;
+      let exerciseDone = 0;
+      let softDone = 0;
+
+      for (let d = 1; d <= 30; d++) {
+        if (appState.completed[d]) {
+          totalDone++;
+          if (d % 2 === 1) exerciseDone++;
+          else softDone++;
+        }
+      }
+
+      const percent = Math.round((totalDone / 30) * 100);
+      const streak = calculateStreak();
+
+      document.getElementById('progressLabel').textContent = `${totalDone} / 30 jours cochés`;
+      document.getElementById('progressPercent').textContent = `${percent}%`;
+      document.getElementById('progressBar').style.width = `${percent}%`;
+      document.getElementById('streakCount').textContent = streak;
+      document.getElementById('exerciseStats').textContent = `💪 ${exerciseDone}/15 Exercices`;
+      document.getElementById('softStats').textContent = `🧘 ${softDone}/15 Doux`;
+    }
+
+    // Afficher un message toast gratifiant
+    function showToast(icon, message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastText').textContent = message;
+
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-4');
+      }, 2400);
+    }
+
+    // Cocher / décocher un jour
+    function toggleDay(day) {
+      const isNowDone = !appState.completed[day];
+      if (isNowDone) {
+        appState.completed[day] = true;
+        const isExercise = day % 2 === 1;
+        if (day === 30) {
+          showToast('🏆', 'Incroyable ! Les 30 jours sont complétés !');
+        } else if (isExercise) {
+          showToast('💪', `Jour ${day} (Exercice) validé ! Bravo !`);
+        } else {
+          showToast('🌿', `Jour ${day} (Doux) validé ! Série maintenue !`);
+        }
+      } else {
+        delete appState.completed[day];
+      }
+
+      saveState();
+      updateHeaderStats();
+      renderDays(day);
+    }
+
+    // Ouvrir / fermer l'édition de note pour un jour
+    function toggleNoteEditor(day) {
+      openNoteDay = (openNoteDay === day) ? null : day;
+      renderDays();
+      if (openNoteDay === day) {
+        setTimeout(() => {
+          const input = document.getElementById(`note-input-${day}`);
+          if (input) input.focus();
+        }, 50);
+      }
+    }
+
+    // Enregistrer la note rapide d'un jour
+    function saveNote(day, value) {
+      const trimmed = value.trim();
+      if (trimmed) {
+        appState.notes[day] = trimmed;
+      } else {
+        delete appState.notes[day];
+      }
+      saveState();
+      openNoteDay = null;
+      renderDays();
+      showToast('📝', `Note enregistrée pour J${day}`);
+    }
+
+    // Changer le filtre d'affichage
+    function setFilter(newFilter) {
+      appState.filter = newFilter;
+      ['all', 'todo', 'done'].forEach(f => {
+        const btn = document.getElementById(`filter-${f}`);
+        if (f === newFilter) {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold transition bg-slate-800 text-white';
+        } else {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold transition text-slate-600 hover:bg-sand-50';
+        }
+      });
+      renderDays();
+    }
+
+    // Faire défiler jusqu'au prochain jour non coché
+    function scrollToNextUnchecked() {
+      if (appState.activeTab !== 'calendar') {
+        switchTab('calendar');
+      }
+      if (appState.filter === 'done') {
+        setFilter('all');
+      }
+      let nextDay = null;
+      for (let d = 1; d <= 30; d++) {
+        if (!appState.completed[d]) {
+          nextDay = d;
+          break;
+        }
+      }
+      if (nextDay) {
+        const el = document.getElementById(`day-card-${nextDay}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('ring-2', 'ring-sage-500');
+          setTimeout(() => el.classList.remove('ring-2', 'ring-sage-500'), 1400);
+        }
+      } else {
+        showToast('🎉', 'Tous les jours sont déjà cochés !');
+      }
+    }
+
+    // Basculer entre les 3 vues principales (Calendrier 30j, Exercices Images, Jour Doux Images)
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+
+      const views = {
+        calendar: document.getElementById('view-calendar'),
+        exercices: document.getElementById('view-exercices'),
+        doux: document.getElementById('view-doux')
+      };
+
+      Object.keys(views).forEach(key => {
+        if (key === tabName) {
+          views[key].classList.remove('hidden');
+        } else {
+          views[key].classList.add('hidden');
+        }
+      });
+
+      // Mise à jour style onglets haut
+      const topStyles = {
+        calendar: 'bg-slate-800 text-white shadow-xs font-extrabold',
+        exercices: 'bg-terracotta-600 text-white shadow-xs font-extrabold',
+        doux: 'bg-sage-600 text-white shadow-xs font-extrabold'
+      };
+      const topInactive = 'text-slate-600 hover:bg-sand-50 font-bold';
+
+      ['calendar', 'exercices', 'doux'].forEach(key => {
+        const btn = document.getElementById(`tab-${key}`);
+        if (btn) {
+          btn.className = `flex flex-col sm:flex-row items-center justify-center gap-1 py-2.5 px-2 rounded-xl text-xs transition ${key === tabName ? topStyles[key] : topInactive}`;
+        }
+
+        const bottomBtn = document.getElementById(`bottom-tab-${key}`);
+        if (bottomBtn) {
+          bottomBtn.className = key === tabName
+            ? 'flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-extrabold text-slate-900 bg-sand-100'
+            : 'flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold text-slate-500';
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Ouvrir / fermer l'accordéon des 4 paliers dans le calendrier
+    function togglePaliersBanner() {
+      const panel = document.getElementById('panelPaliers');
+      const chevron = document.getElementById('paliersChevron');
+      panel.classList.toggle('hidden');
+      chevron.style.transform = panel.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+    }
+
+    // Ouvrir la modale d'illustration zoomée
+    function openImageModal(category, index) {
+      currentModalGallery = category === 'exercice' ? EXERCICES_LIST : DOUX_LIST;
+      currentModalIndex = index;
+      updateModalContent();
+
+      const modal = document.getElementById('imageModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeImageModal() {
+      const modal = document.getElementById('imageModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function navigateModal(step) {
+      if (!currentModalGallery.length) return;
+      currentModalIndex = (currentModalIndex + step + currentModalGallery.length) % currentModalGallery.length;
+      updateModalContent();
+    }
+
+    function updateModalContent() {
+      const item = currentModalGallery[currentModalIndex];
+      if (!item) return;
+
+      const badge = document.getElementById('modalCategoryBadge');
+      if (item.category === 'exercice') {
+        badge.className = 'inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-1 bg-terracotta-100 text-terracotta-800';
+        badge.textContent = `💪 Jour Exercice • Mouvement ${item.number}/6`;
+      } else {
+        badge.className = 'inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-1 bg-sage-100 text-sage-800';
+        badge.textContent = `🧘 Jour Doux • Mouvement ${item.number}/6`;
+      }
+
+      document.getElementById('modalExerciseTitle').textContent = item.title;
+      document.getElementById('modalSvgContainer').innerHTML = item.svg;
+      document.getElementById('modalExerciseDesc').textContent = item.description;
+
+      const ul = document.getElementById('modalKeyPoints');
+      ul.innerHTML = item.keyPoints.map(pt => `
+        <li class="flex items-start gap-2">
+          <span class="text-sage-600 font-extrabold mt-0.5">•</span>
+          <span>${escapeHtml(pt)}</span>
+        </li>
+      `).join('');
+    }
+
+    // Rendu des galeries illustrées (Exercices & Jour Doux)
+    function renderIllustratedGalleries() {
+      const exContainer = document.getElementById('exercicesGallery');
+      const douxContainer = document.getElementById('douxGallery');
+
+      if (exContainer) {
+        exContainer.innerHTML = EXERCICES_LIST.map((item, idx) => buildExerciseCardHtml(item, idx)).join('');
+      }
+      if (douxContainer) {
+        douxContainer.innerHTML = DOUX_LIST.map((item, idx) => buildExerciseCardHtml(item, idx)).join('');
+      }
+    }
+
+    function buildExerciseCardHtml(item, idx) {
+      const isEx = item.category === 'exercice';
+      const borderClass = isEx ? 'border-terracotta-200' : 'border-sage-200';
+      const badgeClass = isEx
+        ? 'bg-terracotta-100 text-terracotta-800'
+        : 'bg-sage-100 text-sage-800';
+
+      return `
+        <article class="bg-white rounded-3xl p-4 border ${borderClass} shadow-xs">
+          <div class="flex items-start justify-between gap-2 mb-2.5">
+            <div>
+              <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badgeClass} mb-1">
+                ${escapeHtml(item.subtitle)}
+              </span>
+              <h3 class="text-base font-extrabold text-slate-800 leading-snug">
+                ${escapeHtml(item.title)}
+              </h3>
+            </div>
+            <button type="button" onclick="openImageModal('${item.category}', ${idx})"
+              class="px-2.5 py-1.5 rounded-xl bg-sand-100 hover:bg-sand-200 text-slate-700 text-[11px] font-bold shrink-0 active:scale-95 transition">
+              🔍 Zoom
+            </button>
+          </div>
+
+          <!-- Illustration cliquable -->
+          <button type="button" onclick="openImageModal('${item.category}', ${idx})"
+            aria-label="Agrandir le schéma de ${escapeHtml(item.title)}"
+            class="w-full block rounded-2xl overflow-hidden border border-sand-200 bg-sand-50 hover:opacity-95 active:scale-[0.99] transition mb-3">
+            ${item.svg}
+          </button>
+
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3">
+            ${escapeHtml(item.description)}
+          </p>
+
+          <div class="bg-sand-50 rounded-2xl p-3 border border-sand-200 space-y-1.5">
+            ${item.keyPoints.map(pt => `
+              <div class="flex items-start gap-2 text-xs text-slate-700">
+                <span class="${isEx ? 'text-terracotta-600' : 'text-sage-600'} font-extrabold">✓</span>
+                <span>${escapeHtml(pt)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </article>
+      `;
+    }
+
+    // Modale de réinitialisation
+    function openResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmReset() {
+      appState.completed = {};
+      appState.notes = {};
+      openNoteDay = null;
+      saveState();
+      updateHeaderStats();
+      renderDays();
+      closeResetModal();
+      showToast('↺', 'Programme réinitialisé à zéro');
+    }
+
+    // Échapper le HTML pour les notes utilisateur
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Rendu complet de la liste des 30 jours groupés par semaine
+    function renderDays(justToggledDay = null) {
+      const container = document.getElementById('daysContainer');
+      let html = '';
+      let visibleCount = 0;
+
+      WEEKS_INFO.forEach(weekObj => {
+        const weekDays = DAYS_CONFIG.filter(d => d.week === weekObj.week).filter(d => {
+          const isDone = !!appState.completed[d.day];
+          if (appState.filter === 'todo') return !isDone;
+          if (appState.filter === 'done') return isDone;
+          return true;
+        });
+
+        if (weekDays.length === 0) return;
+        visibleCount += weekDays.length;
+
+        // En-tête de semaine avec rappel du palier
+        html += `
+          <section class="space-y-3">
+            <div class="bg-white/80 backdrop-blur-xs rounded-2xl p-3.5 border border-sand-200">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-sm font-extrabold text-slate-800">${weekObj.title}</h2>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                  ${weekObj.palier}
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">${weekObj.detail}</p>
+            </div>
+            <div class="space-y-2.5">
+        `;
+
+        weekDays.forEach(item => {
+          const d = item.day;
+          const isExercise = d % 2 === 1;
+          const isDone = !!appState.completed[d];
+          const note = appState.notes[d] || '';
+          const isEditingNote = openNoteDay === d;
+          const popClass = (justToggledDay === d && isDone) ? 'animate-check-pop' : '';
+
+          // Couleurs distinctes selon Jour Exercice (terracotta) vs Jour Doux (sauge)
+          const cardBg = isDone
+            ? (isExercise ? 'bg-terracotta-50/40 border-terracotta-200' : 'bg-sage-50/50 border-sage-200')
+            : 'bg-white border-sand-200';
+
+          const badgeClasses = isExercise
+            ? 'bg-terracotta-100 text-terracotta-800 border border-terracotta-200'
+            : 'bg-sage-100 text-sage-800 border border-sage-200';
+
+          const badgeLabel = isExercise ? '💪 Jour Exercice' : '🧘 Jour Doux';
+
+          const checkBtnClasses = isDone
+            ? (isExercise
+                ? 'bg-terracotta-500 border-terracotta-500 text-white shadow-sm'
+                : 'bg-sage-600 border-sage-600 text-white shadow-sm')
+            : 'bg-sand-50 border-slate-300 text-transparent hover:border-slate-400';
+
+          html += `
+            <article id="day-card-${d}" class="rounded-3xl p-4 border ${cardBg} shadow-xs transition-all duration-200">
+              <div class="flex items-start gap-3.5">
+                
+                <!-- Grande case à cocher tactile (48x48px) -->
+                <button type="button"
+                  onclick="toggleDay(${d})"
+                  aria-label="Cocher le jour ${d}"
+                  aria-pressed="${isDone}"
+                  class="w-12 h-12 rounded-2xl border-2 flex items-center justify-center shrink-0 mt-0.5 active:scale-90 transition-all ${checkBtnClasses} ${popClass}">
+                  <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </button>
+
+                <!-- Contenu de la carte du jour -->
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span class="text-base font-extrabold ${isDone ? 'text-slate-500 line-through' : 'text-slate-800'}">
+                      J${d}
+                    </span>
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badgeClasses}">
+                      ${badgeLabel}
+                    </span>
+                    <span class="text-[10px] font-semibold text-slate-400">
+                      • ${weekObj.shortPalier}
+                    </span>
+                  </div>
+
+                  <p class="text-xs sm:text-sm leading-relaxed ${isDone ? 'text-slate-400' : 'text-slate-600'}">
+                    ${item.cue}
+                  </p>
+
+                  <!-- Bouton rapide vers les fiches illustrées + Note personnelle -->
+                  <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" onclick="switchTab('${isExercise ? 'exercices' : 'doux'}')"
+                      class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition active:scale-95 ${isExercise ? 'bg-terracotta-50 text-terracotta-700 border border-terracotta-200 hover:bg-terracotta-100' : 'bg-sage-50 text-sage-700 border border-sage-200 hover:bg-sage-100'}">
+                      <span>🖼️</span>
+                      <span>${isExercise ? 'Voir les 6 exercices' : 'Voir la routine douce'}</span>
+                    </button>
+
+                    ${note && !isEditingNote ? `
+                      <button type="button" onclick="toggleNoteEditor(${d})"
+                        class="inline-flex items-center gap-1.5 text-left text-xs bg-sand-100 hover:bg-sand-200 text-slate-700 px-2.5 py-1.5 rounded-xl transition max-w-full">
+                        <span>📝</span>
+                        <span class="truncate font-medium">${escapeHtml(note)}</span>
+                      </button>
+                    ` : `
+                      <button type="button" onclick="toggleNoteEditor(${d})"
+                        class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 hover:text-slate-700 py-1 px-2 rounded-lg transition">
+                        <span>+</span>
+                        <span>${isEditingNote ? 'Fermer la note' : 'Note'}</span>
+                      </button>
+                    `}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Zone de saisie rapide de note -->
+              ${isEditingNote ? `
+                <form onsubmit="event.preventDefault(); saveNote(${d}, document.getElementById('note-input-${d}').value);"
+                  class="mt-3 pt-3 border-t border-sand-200 flex items-center gap-2">
+                  <input id="note-input-${d}" type="text" maxlength="100"
+                    value="${escapeHtml(note)}"
+                    placeholder="Ex: bassin stable, aucune gêne au dos..."
+                    class="flex-1 text-xs sm:text-sm bg-sand-50 border border-sand-200 rounded-xl px-3 py-2.5 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-sage-500" />
+                  <button type="submit"
+                    class="px-3.5 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold active:scale-95 transition shrink-0">
+                    OK
+                  </button>
+                </form>
+              ` : ''}
+            </article>
+          `;
+        });
+
+        html += `
+            </div>
+          </section>
+        `;
+      });
+
+      if (visibleCount === 0) {
+        html = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-sand-200">
+            <div class="text-3xl mb-2">✨</div>
+            <p class="text-sm font-bold text-slate-700">Aucun jour dans ce filtre</p>
+            <p class="text-xs text-slate-500 mt-1">Changez de filtre ci-dessus pour afficher les autres journées.</p>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    // Initialisation au chargement
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateHeaderStats();
+      renderDays();
+      renderIllustratedGalleries();
+    });
+  </script>
+</body>
+</html>
