@@ -3,6 +3,7 @@
   "name": "Sport de l'extrême",
   "short_name": "Sport Extrême",
   "start_url": "/",
+  "scope": "/",  
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
