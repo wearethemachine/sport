@@ -1,20 +1,21 @@
+
 {
-  "name": "Sport de l'extrème",
-  "short_name": "Sport de l'extrème",
+  "name": "Sport de l'extrême",
+  "short_name": "Sport Extrême",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "image.jpg",
+      "src": "/image.jpg",
       "sizes": "192x192",
-      "type": "image/jpg"
+      "type": "image/jpeg"
     },
     {
-      "src": "image.jpg",
+      "src": "/image.jpg",
       "sizes": "512x512",
-      "type": "image/jpg"
+      "type": "image/jpeg"
     }
   ]
 }
